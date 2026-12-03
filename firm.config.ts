@@ -67,8 +67,9 @@ export const firm = {
     /** Used whenever someone asks for legal advice or a prediction. */
     adviceAnswer:
       "I can't give legal advice or predict what will happen. An attorney can go over that with you. I can take your contact details so someone calls you.",
-    /** Always shown when someone may be in danger. */
-    emergencyAnswer: "If you are in danger right now, please call 911.",
+    /** Always shown first when someone may be in danger. Must contain "911". */
+    emergencyAnswer:
+      "If you are in danger right now, please call 911. You can also call the National Domestic Violence Hotline at 1-800-799-7233, any time.",
   },
 } as const;
 

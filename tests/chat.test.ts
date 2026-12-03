@@ -155,6 +155,12 @@ describe("reply safety check (applies to live AI too)", () => {
     expect(checkReply(ok)).toEqual({ reply: ok, replaced: null });
   });
 
+  it("the emergency message names 911 first and the hotline from the config", () => {
+    expect(firm.chat.emergencyAnswer.startsWith("If you are in danger right now, please call 911.")).toBe(true);
+    expect(firm.chat.emergencyAnswer).toContain("1-800-799-7233");
+    expect(checkReply(firm.chat.emergencyAnswer).replaced).toBeNull(); // the safety check must not replace it
+  });
+
   it("adds the 911 line to a live reply that forgot it", () => {
     const out = applySafety("he hurts me", "I'm sorry to hear that. What's your name?");
     expect(out.reply.startsWith(firm.chat.emergencyAnswer)).toBe(true);
