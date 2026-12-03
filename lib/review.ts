@@ -69,11 +69,16 @@ export function applyAction(
   const unverified = item.sources.some((s) => !checkSource(docs, s).found) || item.sources.length === 0;
   if (status === "approved" && unverified) label += " (source not verified: staff checked it)";
 
-  const updated: ReviewItem = { ...item, status, text, edited: text !== item.aiText };
+  const updated: ReviewItem = { ...item, status, text, edited: text !== item.aiText, draft: undefined };
   return {
     result: { ...result, items: result.items.map((i) => (i.id === itemId ? updated : i)) },
     entry: { at: now.toISOString(), task: result.task, action: label, item: item.title },
   };
+}
+
+/** Keeps unsaved text from the edit box. Not a decision, so it isn't logged. */
+export function saveDraft(result: TaskResult, itemId: string, draft: string | undefined): TaskResult {
+  return { ...result, items: result.items.map((i) => (i.id === itemId ? { ...i, draft } : i)) };
 }
 
 /** Is copy/export locked? If so, why (in plain English). */

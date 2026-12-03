@@ -14,9 +14,16 @@ function decideAll(r: TaskResult, type: "approve" | "reject"): TaskResult {
 }
 
 describe("prepared results", () => {
-  it("all prepared quotes pass the quote check", async () => {
+  it.each(["summary", "review", "letter"] as const)("every %s quote passes the quote check", async (task) => {
     const { checkSource } = await import("@/lib/quotes");
-    for (const item of fresh().items) for (const s of item.sources) expect(checkSource(docs, s).found, s.quote).toBe(true);
+    const r = preparedResult(task, docs)!;
+    expect(r.items.length).toBeGreaterThan(0);
+    for (const item of r.items) for (const s of item.sources) expect(checkSource(docs, s).found, s.quote).toBe(true);
+  });
+
+  it("the letter is signed with the firm name from the config file", async () => {
+    const { firm } = await import("@/firm.config");
+    expect(preparedResult("letter", docs)!.items[0].text).toContain(firm.name);
   });
 
   it("are only offered for the unchanged sample case", () => {

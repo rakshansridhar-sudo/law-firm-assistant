@@ -12,6 +12,8 @@ import TaskView from "./TaskView";
 const VIEWS = [
   { id: "case", label: "Case file" },
   { id: "summary", label: "Case summary" },
+  { id: "review", label: "Agreement review" },
+  { id: "letter", label: "Draft letter" },
 ] as const;
 type ViewId = (typeof VIEWS)[number]["id"];
 

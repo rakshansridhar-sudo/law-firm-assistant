@@ -11,6 +11,7 @@ import {
   exportText,
   lockStatus,
   originLabel,
+  saveDraft,
   type ReviewAction,
 } from "@/lib/review";
 import type { CaseDocument, LogEntry, Source, TaskId, TaskResult } from "@/lib/types";
@@ -191,6 +192,7 @@ export default function TaskView({ task, docs, result, setResult, log, addLog, g
                       docs={docs}
                       letter={task === "letter"}
                       onAction={(a) => act(item.id, a)}
+                      onDraft={(text) => result && setResult(saveDraft(result, item.id, text))}
                       onShowSource={(src) => setViewing(src)}
                     />
                   ))}

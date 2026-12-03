@@ -30,6 +30,7 @@ export type ReviewItem = {
   sources: Source[];
   status: ItemStatus;
   edited: boolean;
+  draft?: string; // unsaved text in the edit box, kept so it survives switching tabs
 };
 
 /** The result of running one task, either prepared in advance or from live AI. */

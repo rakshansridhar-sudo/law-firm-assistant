@@ -16,16 +16,19 @@ export default function ReviewItemCard({
   docs,
   letter = false,
   onAction,
+  onDraft,
   onShowSource,
 }: {
   item: ReviewItem;
   docs: CaseDocument[];
   letter?: boolean; // the letter is edited in place, in a large box
   onAction: (action: ReviewAction) => void;
+  onDraft: (text: string | undefined) => void;
   onShowSource: (source: Source) => void;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(item.text);
+  const [editing, setEditing] = useState(item.draft !== undefined);
+  const draft = item.draft ?? item.text;
+  const setDraft = (text: string) => onDraft(text);
   const pending = item.status === "pending";
   const showEditor = pending && (editing || letter);
   const checks = item.sources.map((s) => ({ source: s, check: checkSource(docs, s) }));
@@ -38,13 +41,18 @@ export default function ReviewItemCard({
     setEditing(true);
   }
 
+  function cancelEdit() {
+    setEditing(false);
+    onDraft(undefined);
+  }
+
   function saveEdit() {
     onAction({ type: "edit", text: draft });
     setEditing(false);
   }
 
   function undo() {
-    setDraft(item.text);
+    setEditing(false);
     onAction({ type: "undo" });
   }
 
@@ -123,7 +131,7 @@ export default function ReviewItemCard({
                 Reject
               </button>
             ) : (
-              <button type="button" onClick={() => setEditing(false)}>
+              <button type="button" onClick={cancelEdit}>
                 Cancel
               </button>
             )}
