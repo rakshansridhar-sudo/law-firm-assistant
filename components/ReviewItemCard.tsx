@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { soundsLikeAdvice } from "@/lib/chat/rules";
 import { checkSource, describeFailure } from "@/lib/quotes";
 import type { ReviewAction } from "@/lib/review";
 import type { CaseDocument, ReviewItem, Source } from "@/lib/types";
@@ -75,6 +76,13 @@ export default function ReviewItemCard({
         />
       ) : (
         <p className="item-text">{item.text}</p>
+      )}
+
+      {soundsLikeAdvice(item.text) && (
+        <div className="src-bad" role="note">
+          <strong>This reads like legal advice or cites law.</strong> The AI isn&apos;t supposed to do that. An attorney
+          should decide what to say.
+        </div>
       )}
 
       <div className="sources" aria-label="Sources">
