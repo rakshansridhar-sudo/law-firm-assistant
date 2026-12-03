@@ -36,6 +36,13 @@ export const outsideFamilyLaw = has(
   /\b(criminal|dui|dwi|arrest(ed)?|charged with|car accident|injur(y|ed)|slip and fall|immigra\w*|visa|deport\w*|bankrupt\w*|landlord|evict\w*|lawsuit against (my|a) (employer|company)|employment|will and testament|estate planning|probate|patent|trademark)\b/,
 );
 
+/** Text that reads like legal advice, a prediction or a legal citation. */
+export function soundsLikeAdvice(text: string): boolean {
+  return /\b(you should (file|sign|not sign|move|leave|stop|ask for|request)|you will (likely |probably )?(get|win|lose|receive)|you are entitled|you're entitled|you have a (strong|good|weak) case|you (will|would) likely|under (north carolina|nc|n\.c\.) law|g\.s\.|n\.c\.g\.s|§|\bv\. )/.test(
+    text.toLowerCase(),
+  );
+}
+
 /**
  * Checks a reply before the visitor sees it. If it quotes money, sounds like
  * legal advice, claims to be human or a lawyer, or cites law, it is replaced
@@ -52,11 +59,7 @@ export function checkReply(reply: string): { reply: string; replaced: null | "fe
   ) {
     return { reply: `I'm an AI assistant, not a person or a lawyer. ${firm.chat.adviceAnswer}`, replaced: "human" };
   }
-  if (
-    /\b(you should (file|sign|not sign|move|leave|stop|ask for|request)|you will (likely |probably )?(get|win|lose|receive)|you are entitled|you're entitled|you have a (strong|good|weak) case|you (will|would) likely|under (north carolina|nc|n\.c\.) law|g\.s\.|n\.c\.g\.s|§|\bv\. )/.test(
-      t,
-    )
-  ) {
+  if (soundsLikeAdvice(t)) {
     return { reply: firm.chat.adviceAnswer, replaced: "advice" };
   }
   return { reply, replaced: null };
