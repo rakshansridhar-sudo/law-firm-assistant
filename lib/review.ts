@@ -1,4 +1,4 @@
-import { firm } from "@/firm.config";
+import { firm } from "../firm.config";
 import { checkSource } from "./quotes";
 import type { CaseDocument, ItemStatus, LogEntry, ReviewItem, TaskId, TaskResult } from "./types";
 

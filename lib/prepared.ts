@@ -1,4 +1,4 @@
-import { firm } from "@/firm.config";
+import { firm } from "../firm.config";
 import { SAMPLE_DOCUMENTS } from "./sample-case";
 import { caseFileKey, toReviewItems } from "./review";
 import type { CaseDocument, TaskId, TaskResult } from "./types";
