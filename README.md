@@ -149,3 +149,7 @@ prototype/demo.html  the original single-file prototype this was rebuilt from
 ## Background
 
 This started as a single-page prototype ([`prototype/demo.html`](prototype/demo.html)) made in Claude on claude.ai, where the live AI only works inside claude.ai. This version moves the AI call to a server with the official Anthropic SDK, adds file uploads, code-checked quotes, a review lock and log, demo mode, tests and an accuracy test.
+
+## License
+
+[MIT](LICENSE). The license covers the code. It does not make the app suitable for real client work: see "Known limits" above.
