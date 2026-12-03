@@ -36,3 +36,35 @@ export async function readJson(req: Request): Promise<unknown> {
   if (text.length > MAX_BODY_BYTES) throw new Error("too-large");
   return JSON.parse(text);
 }
+
+const shortText = z.string().max(200);
+
+export const ChatInput = z.object({
+  messages: z
+    .array(z.object({ role: z.enum(["visitor", "assistant"]), text: z.string().trim().min(1).max(1200) }))
+    .min(1)
+    .max(40)
+    .refine((m) => m[m.length - 1].role === "visitor", { message: "The last message must be from the visitor." }),
+  state: z.object({
+    fields: z.object({
+      name: shortText,
+      phone: shortText,
+      email: shortText,
+      matter: shortText,
+      children: shortText,
+      other_party: shortText,
+      deadlines: shortText,
+      callback_time: shortText,
+    }),
+    priority: z.enum(["", "high", "normal", "low"]),
+    fit: z.enum(["", "good", "refer", "unclear"]),
+    wantsPerson: z.boolean(),
+    danger: z.boolean(),
+    summary: z.string().max(1000),
+    flags: z.array(z.string().max(300)).max(20),
+    complete: z.boolean(),
+  }),
+});
+
+/** Longest single visitor message. */
+export const MAX_CHAT_MESSAGE = 1000;

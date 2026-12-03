@@ -5,6 +5,7 @@ import type { CaseDocument, LogEntry, TaskId, TaskResult } from "@/lib/types";
 
 type LiveStatus = { checked: boolean; live: boolean; model: string | null };
 import CaseFile from "./CaseFile";
+import ChatView from "./ChatView";
 import TaskView from "./TaskView";
 
 /**
@@ -16,6 +17,7 @@ const VIEWS = [
   { id: "summary", label: "Case summary" },
   { id: "review", label: "Agreement review" },
   { id: "letter", label: "Draft letter" },
+  { id: "chat", label: "Website chat" },
 ] as const;
 type ViewId = (typeof VIEWS)[number]["id"];
 
@@ -67,7 +69,11 @@ export default function Workspace() {
           </button>
         ))}
       </nav>
-      {view === "case" ? (
+      {/* The chat stays mounted (just hidden) so a conversation survives switching tabs. */}
+      <div hidden={view !== "chat"}>
+        <ChatView live={status.live} />
+      </div>
+      {view === "chat" ? null : view === "case" ? (
         <CaseFile docs={docs} setDocs={setDocs} />
       ) : (
         <TaskView
