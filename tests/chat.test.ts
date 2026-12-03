@@ -143,6 +143,13 @@ describe("reply safety check (applies to live AI too)", () => {
     expect(checkReply("As your attorney, I think...").replaced).toBe("human");
   });
 
+  it("doesn't flag a reply that refuses to act as a lawyer", () => {
+    for (const r of ["I can't act as your lawyer, but an attorney can help.", "I'm not able to serve as your attorney.", "I cannot act as your attorney."]) {
+      expect(checkReply(r).replaced, r).toBeNull();
+    }
+    expect(checkReply("I'm not a lawyer.").replaced).toBeNull();
+  });
+
   it("leaves normal replies alone", () => {
     const ok = "Thanks, Maria. What's the best phone number to reach you?";
     expect(checkReply(ok)).toEqual({ reply: ok, replaced: null });

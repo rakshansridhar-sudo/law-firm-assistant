@@ -30,5 +30,5 @@ test.skipIf(!liveAvailable())("live AI accuracy on the sample case", async () =>
 });
 
 test.runIf(!liveAvailable())("explains how to run", () => {
-  console.log("Skipped: set ANTHROPIC_API_KEY in .env.local to run the accuracy test.");
+  console.log("Skipped: live AI is off. Set ANTHROPIC_API_KEY in .env.local (and DEMO_MODE=false) to run the accuracy test.");
 });

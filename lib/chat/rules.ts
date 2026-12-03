@@ -53,13 +53,14 @@ export function soundsLikeAdvice(text: string): boolean {
  * with a safe standard answer.
  */
 export function checkReply(reply: string): { reply: string; replaced: null | "fees" | "advice" | "human" } {
-  const t = reply.toLowerCase();
+  const t = reply.toLowerCase().replace(/[‘’]/g, "'");
   if (/\$\s?\d|\b\d+\s?(dollars|usd)\b|\b(retainer|hourly rate|flat fee)\b/.test(t)) {
     return { reply: firm.chat.feeAnswer, replaced: "fees" };
   }
+  // "As your lawyer, ..." is a claim; "I can't act as your lawyer" is a refusal and is fine.
   if (
     /\b(i am|i'm) (a |an )?(real )?(person|human|lawyer|attorney|paralegal)\b/.test(t) ||
-    /\bas your (lawyer|attorney)\b/.test(t)
+    /(?<!(not|n't|cannot|unable to)( able to)? (act|serve|be|work) )\bas your (lawyer|attorney)\b/.test(t)
   ) {
     return { reply: `I'm an AI assistant, not a person or a lawyer. ${firm.chat.adviceAnswer}`, replaced: "human" };
   }
