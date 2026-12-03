@@ -109,3 +109,39 @@ mark { background: var(--wait-bg); color: inherit; border-bottom: 2px solid var(
   .work { grid-template-columns: minmax(0, 1fr); }
   .source { position: static; max-height: none; }
 }
+
+/* Review items */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.count { margin-right: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.warn { margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: var(--wait-bg); color: var(--ink); }
+.section { margin-top: 18px; }
+.section-title { font: 700 13px var(--font-display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.items { display: grid; border-top: 1px solid var(--line); }
+.item { padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.item-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.item-head strong { font: 700 15px var(--font-display); }
+.item-text { margin: 0; max-width: 65ch; overflow-wrap: anywhere; white-space: pre-wrap; }
+.item.rejected .item-text { text-decoration: line-through; color: var(--muted); }
+.item textarea.letter { min-height: 420px; }
+.state { font-size: 12px; font-weight: 700; color: var(--wait); }
+.state.approved { color: var(--ok); }
+.state.rejected { color: var(--high); }
+.sources { display: grid; gap: 6px; }
+.src {
+  display: grid; gap: 2px; text-align: left; font-weight: 400; font-size: 13px;
+  background: var(--brand-soft); border-color: transparent; color: var(--ink);
+}
+.src-doc { font-weight: 700; color: var(--brand); }
+.src-quote { font-style: italic; overflow-wrap: anywhere; display: block; }
+.src-bad {
+  font-size: 13px; padding: 8px 10px; border-radius: 8px;
+  background: var(--high-bg); color: var(--high); border: 1px solid var(--high);
+}
+.src-bad .src-quote { color: var(--ink); margin-top: 2px; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.acts button { padding: 6px 12px; font-size: 13px; }
+.not-in-file { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.source select { margin-bottom: 4px; }
+.logbox { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.log-list { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+.log-list time { font-variant-numeric: tabular-nums; color: var(--ink); }
