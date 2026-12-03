@@ -112,7 +112,7 @@ function record(state: IntakeState, step: Step, text: string): IntakeState {
       f.children = /^\s*(no|none|nope)\b/i.test(text) ? "No" : clean;
       break;
     case "other_party":
-      f.other_party = clean.slice(0, 80);
+      f.other_party = clean.slice(0, 120);
       break;
     case "deadlines": {
       const none = /^\s*(no|none|nothing|nope|not yet)\b/i.test(text);
@@ -126,7 +126,7 @@ function record(state: IntakeState, step: Step, text: string): IntakeState {
       break;
     }
     case "callback_time":
-      f.callback_time = clean.slice(0, 80);
+      f.callback_time = clean.slice(0, 120);
       break;
   }
   return { ...state, fields: f, priority, fit, flags };

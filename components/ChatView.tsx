@@ -2,21 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { firm } from "@/firm.config";
+import { EXAMPLE_CHAT } from "@/lib/chat/example";
 import { scriptedReply } from "@/lib/chat/scripted";
 import { intakeEmail, nextSteps } from "@/lib/chat/staff";
 import { EMPTY_INTAKE, FIELD_LABELS, type ChatMessage, type IntakeFields, type IntakeState } from "@/lib/chat/types";
 
-/** A finished example conversation for the "Replay example" button. All made up. */
-const EXAMPLE = [
-  "What does the firm handle?",
-  "My husband and I separated in September and I want a divorce. We have two kids. Will I get custody?",
-  "Maria Lopez",
-  "910-555-0142, maria.lopez@example.com",
-  "Two, ages 7 and 4",
-  "Daniel Lopez",
-  "He said his lawyer is sending custody papers soon. Nothing has been filed that I know of.",
-  "Weekday mornings",
-];
 
 type Line = ChatMessage | { role: "note"; text: string };
 
@@ -56,7 +46,7 @@ export default function ChatView({ live }: { live: boolean }) {
       { role: "note", text: "Example conversation · scripted, not live AI" },
       { role: "assistant", text: firm.chat.greeting },
     ];
-    for (const text of EXAMPLE) {
+    for (const text of EXAMPLE_CHAT) {
       const r = scriptedReply(state, text);
       state = r.state;
       out.push({ role: "visitor", text }, { role: "assistant", text: r.reply });

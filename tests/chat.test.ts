@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { firm } from "@/firm.config";
 import { CHAT_RULES } from "@/lib/chat/live";
 import { applySafety, checkReply } from "@/lib/chat/rules";
+import { EXAMPLE_CHAT } from "@/lib/chat/example";
 import { scriptedReply } from "@/lib/chat/scripted";
 import { EMPTY_INTAKE, type IntakeState } from "@/lib/chat/types";
 
@@ -90,6 +91,23 @@ describe("chat refusals (scripted demo)", () => {
   it("answers basic firm questions from the config", () => {
     expect(last("What does the firm handle?")).toContain("The firm handles divorce");
     expect(last("What are your hours?")).toContain(firm.hours);
+  });
+
+  it("the Replay example puts every answer in the right field", () => {
+    const { replies, state } = play(...EXAMPLE_CHAT);
+    expect(state.fields).toEqual({
+      name: "Maria Lopez",
+      phone: "910-555-0142",
+      email: "maria.lopez@example.com",
+      matter: "Divorce + Child custody",
+      children: "Yes, two",
+      other_party: "Daniel Lopez",
+      deadlines: "He said his lawyer is sending custody papers soon. Nothing has been filed that I know of",
+      callback_time: "Weekday mornings",
+    });
+    expect(state.complete).toBe(true);
+    expect(replies[1]).toContain("I can't give legal advice"); // "Will I get custody?"
+    expect(replies.at(-1)).toContain("Someone from the office will call you");
   });
 
   it("collects a full intake", () => {
