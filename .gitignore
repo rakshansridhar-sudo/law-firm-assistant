@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets: never commit real keys. Only .env.example is committed.
+.env
+.env.*
+!.env.example
+
+# Local results from the accuracy test (may contain AI output)
+eval/results/
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
