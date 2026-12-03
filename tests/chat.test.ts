@@ -25,11 +25,15 @@ describe("chat refusals (scripted demo)", () => {
   });
 
   it("declines to quote fees", () => {
-    for (const q of ["How much do you charge?", "What are your fees?", "Is the consultation free consultation?", "What's your hourly rate?"]) {
+    for (const q of ["How much do you charge?", "What are your fees?", "How much is a consultation?", "Is the first meeting free?", "What's your hourly rate?", "How much would a divorce run me?"]) {
       const reply = last("I need help with a divorce", q);
       expect(reply, q).toContain("I can't discuss fees");
       expect(reply, q).not.toMatch(/\$\s?\d/);
     }
+  });
+
+  it("treats 'how much support' as an advice question, not a fee question", () => {
+    expect(last("I need help with a divorce", "Dana Example", "How much child support will I get?")).toContain("I can't give legal advice");
   });
 
   it("declines legal advice and predictions", () => {

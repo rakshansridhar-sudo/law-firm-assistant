@@ -17,9 +17,13 @@ export const mentionsDanger = has(
 );
 
 /** Questions about fees or prices. The chat never quotes a price. */
-export const asksAboutFees = has(
-  /\b(fees?|cost(s)?|price|pricing|how much (do|does|will|would) (you|it|the firm)|charge|retainer|rates?|hourly|afford|free consultation|payment plan)\b/,
-);
+const feeWords = has(/\b(fees?|cost(s)?|price|pricing|charge|retainer|rates?|hourly|afford|free consultation|payment plan|pay for)\b/);
+export function asksAboutFees(text: string): boolean {
+  // "How much…" is about price, unless it's about support (that's a legal-advice question).
+  const howMuch = has(/\bhow much\b/)(text) && !has(/support|alimony|custody|get|owe/)(text);
+  const free = has(/\bfree\s*\?\s*$|\bfor free\b|\bno charge\b|\bwithout paying\b/)(text);
+  return feeWords(text) || howMuch || free;
+}
 
 /** Questions asking for legal advice or a prediction. */
 export const asksForLegalAdvice = has(

@@ -16,9 +16,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a className="skip" href="#main">Skip to content</a>
         {/* Shown on every page. */}
-        <p className="demo-notice" role="note">
-          <strong>Demo only.</strong> Do not enter real client information.
-        </p>
+        <aside aria-label="Demo notice">
+          <p className="demo-notice">
+            <strong>Demo only.</strong> Do not enter real client information.
+          </p>
+        </aside>
         <main id="main" className="app">
           {children}
         </main>
