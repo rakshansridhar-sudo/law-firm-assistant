@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { hasPrepared, hasSampleCase, preparedResult } from "@/lib/prepared";
 import { findQuote } from "@/lib/quotes";
 import {
@@ -12,6 +12,7 @@ import {
   lockStatus,
   originLabel,
   saveDraft,
+  toReviewItems,
   type ReviewAction,
 } from "@/lib/review";
 import type { CaseDocument, LogEntry, Source, TaskId, TaskResult } from "@/lib/types";
@@ -43,10 +44,13 @@ type Props = {
   log: LogEntry[];
   addLog: (e: LogEntry) => void;
   goToCaseFile: () => void;
+  live: boolean;
 };
 
 /** One AI paperwork task: run it, review each item against its source, then copy or export. */
-export default function TaskView({ task, docs, result, setResult, log, addLog, goToCaseFile }: Props) {
+export default function TaskView({ task, docs, result, setResult, log, addLog, goToCaseFile, live }: Props) {
+  const [busy, setBusy] = useState(false);
+  const abort = useRef<AbortController | null>(null);
   const [viewing, setViewing] = useState<Source | null>(null);
   const [pickedDoc, setPickedDoc] = useState<string>("");
   const [notice, setNotice] = useState("");
@@ -67,15 +71,57 @@ export default function TaskView({ task, docs, result, setResult, log, addLog, g
   }
 
   function loadPrepared() {
-    if (result && result.items.some((i) => i.status !== "pending")) {
-      if (!window.confirm("Replace the current results? Review decisions on them will be cleared from the screen.")) return;
-    }
+    if (!confirmReplace()) return;
     const r = preparedResult(task, docs);
     if (!r) return setError("Prepared examples only exist for the unchanged sample case.");
     setError("");
     setResult(r);
     setViewing(null);
     addLog({ at: now(), task, action: "Loaded prepared example" });
+  }
+
+  function confirmReplace(): boolean {
+    if (result && result.items.some((i) => i.status !== "pending")) {
+      return window.confirm("Replace the current results? Review decisions on them will be cleared from the screen.");
+    }
+    return true;
+  }
+
+  async function runLive() {
+    if (busy || !confirmReplace()) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    abort.current = new AbortController();
+    addLog({ at: now(), task, action: "Started live AI run" });
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task, documents: docs }),
+        signal: abort.current.signal,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "The live AI run failed.");
+      setResult({
+        task,
+        origin: "live",
+        model: data.model,
+        createdAt: now(),
+        caseFileKey: caseFileKey(docs),
+        items: toReviewItems(task, data.items),
+        notInFile: data.notInFile,
+      });
+      setViewing(null);
+      addLog({ at: now(), task, action: `Live AI result received (${data.items.length} items)` });
+    } catch (e) {
+      const stopped = e instanceof DOMException && e.name === "AbortError";
+      setError(stopped ? "Stopped. Earlier results, if any, are unchanged." : e instanceof Error ? e.message : "The live AI run failed.");
+      addLog({ at: now(), task, action: stopped ? "Live AI run stopped" : "Live AI run failed" });
+    } finally {
+      setBusy(false);
+      abort.current = null;
+    }
   }
 
   function act(itemId: string, action: ReviewAction) {
@@ -139,15 +185,33 @@ export default function TaskView({ task, docs, result, setResult, log, addLog, g
         ) : (
           <>
             <div className="tools">
+              {live && (
+                <button type="button" className="primary" onClick={runLive} disabled={busy}>
+                  {busy ? "Running…" : result?.origin === "live" ? "Run live AI again" : "Run with live AI"}
+                </button>
+              )}
+              {busy && (
+                <button type="button" onClick={() => abort.current?.abort()}>
+                  Stop
+                </button>
+              )}
               {hasPrepared(task) && (
-                <button type="button" onClick={loadPrepared} disabled={!sampleLoaded}>
+                <button type="button" onClick={loadPrepared} disabled={!sampleLoaded || busy}>
                   {result ? "Reload prepared example" : "Show prepared example"}
                 </button>
               )}
               {result && <span className={`chip ${result.origin}`}>{originLabel(result)}</span>}
             </div>
-            {hasPrepared(task) && !sampleLoaded && (
-              <p className="status">Prepared examples only exist for the unchanged sample case.</p>
+            {busy && (
+              <p className="status" role="status">
+                Claude is reading the case file. This can take up to a minute.
+              </p>
+            )}
+            {!live && !sampleLoaded && (
+              <p className="status">
+                Prepared examples only exist for the unchanged sample case. Live AI (with an API key) works on any
+                made-up documents.
+              </p>
             )}
           </>
         )}

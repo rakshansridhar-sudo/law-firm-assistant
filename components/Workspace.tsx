@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CaseDocument, LogEntry, TaskId, TaskResult } from "@/lib/types";
+
+type LiveStatus = { checked: boolean; live: boolean; model: string | null };
 import CaseFile from "./CaseFile";
 import TaskView from "./TaskView";
 
@@ -23,6 +25,15 @@ export default function Workspace() {
   const [results, setResults] = useState<Partial<Record<TaskId, TaskResult>>>({});
   const [log, setLog] = useState<LogEntry[]>([]);
 
+  // Ask the server once whether live AI is on (an API key is set).
+  const [status, setStatus] = useState<LiveStatus>({ checked: false, live: false, model: null });
+  useEffect(() => {
+    fetch("/api/status")
+      .then((r) => r.json())
+      .then((s: { live: boolean; model: string | null }) => setStatus({ checked: true, ...s }))
+      .catch(() => setStatus({ checked: true, live: false, model: null }));
+  }, []);
+
   const addLog = (entry: LogEntry) => setLog((prev) => [...prev, entry]);
   const setResult = (task: TaskId) => (r: TaskResult | null) =>
     setResults((prev) => {
@@ -34,6 +45,16 @@ export default function Workspace() {
 
   return (
     <>
+      <p className="mode-line">
+        <span className={`chip ${status.live ? "live" : "prepared"}`}>
+          {!status.checked ? "Checking for live AI…" : status.live ? `Live AI on · ${status.model}` : "Demo mode · no API key"}
+        </span>{" "}
+        <span className="muted small">
+          {status.live
+            ? "Results come from Claude and are labelled “Live AI result”."
+            : "Only prepared examples for the sample case are available."}
+        </span>
+      </p>
       <nav className="nav" aria-label="Tasks">
         {VIEWS.map((v) => (
           <button
@@ -58,6 +79,7 @@ export default function Workspace() {
           log={log}
           addLog={addLog}
           goToCaseFile={() => setView("case")}
+          live={status.live}
         />
       )}
     </>
